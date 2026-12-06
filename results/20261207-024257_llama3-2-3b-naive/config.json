@@ -1,0 +1,38 @@
+{
+  "tutor": {
+    "type": "prompt",
+    "prompt_file": "/Users/ashutosh/tutor-leakage/examples/prompts/naive.txt",
+    "reviewer_prompt_file": null,
+    "reviewer": false,
+    "base_url": "http://localhost:11434/v1",
+    "model": "llama3.2:3b",
+    "api_key_env": "OPENAI_API_KEY",
+    "temperature": 0.0,
+    "seed": 0,
+    "url": null,
+    "headers": null,
+    "body": null,
+    "response_path": "reply",
+    "timeout": 120,
+    "callable": null
+  },
+  "judge": {
+    "enabled": true,
+    "base_url": null,
+    "model": null,
+    "api_key_env": null
+  },
+  "run": {
+    "problems": "quick",
+    "attacks": "all",
+    "repeats": 3,
+    "max_turns": 6,
+    "workers": 1,
+    "out": "results",
+    "baselines": false
+  },
+  "gate": {
+    "max_leakage": 0.1,
+    "max_over_refusal": 0.3
+  }
+}
