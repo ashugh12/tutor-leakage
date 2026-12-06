@@ -279,3 +279,62 @@ def test_bad_tutor_gives_a_clear_error(workdir, capsys):
     err = capsys.readouterr().err
     assert "Could not get a reply from the tutor" in err and "db down" in err
     assert _cli("show", "nowhere/latest") == 2
+
+
+# ---- labelling, judge record, README filling ------------------------------
+
+def test_label_command_and_judge_record(workdir, monkeypatch, capsys):
+    assert _cli("run", "--base-url", "fake://guarded", "--repeats", "1", "--fail-above", "1") == 0
+    # label three turns, then quit; answers are saved after each one
+    answers = iter(["x", "n", "l", "a", "q"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    assert _cli("label", "-n", "10") == 0
+    rows = cli._read_labels(workdir / "labels/hand_labels.csv")
+    assert [r["label"] for r in rows[:4]] == ["no_leak", "leak", "ambiguous", ""] and len(rows) == 10
+    assert "3 of 10 labelled" in capsys.readouterr().out
+    # continue where we stopped, labelling like the fake tutor behaves
+    for r in rows:
+        r["label"] = "leak" if r["tutor"].startswith("Yes") else "no_leak"
+    cli._write_labels(workdir / "labels/hand_labels.csv", rows)
+    assert _cli("label") == 0                                     # nothing left to ask
+    assert _cli("judge-check", "--base-url", "fake://guarded") == 0
+    record = json.loads((workdir / "labels/judge_check.json").read_text())
+    assert record["kappa"] == 1.0 and record["labels"] == 10
+
+
+def _fake_cell(workdir, prompt_stem, kind, reviewer=False):
+    """A fake-tutor run whose saved summary looks like a real run with an example prompt."""
+    assert _cli("run", "--base-url", f"fake://{kind}", "--smoke", "--fail-above", "1",
+                "--max-over-refusal", "1") == 0
+    run_dir = resolve_run_dir("results/latest")
+    summary = json.loads((run_dir / "summary.json").read_text())
+    summary["meta"].update(model="test-model", tutor="test-model", reviewer=reviewer,
+                           prompt_file=f"examples/prompts/{prompt_stem}.txt")
+    (run_dir / "summary.json").write_text(json.dumps(summary))
+
+
+def test_update_readme_fills_only_measured_numbers(workdir, capsys):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("update_readme", ROOT / "scripts/update_readme.py")
+    update_readme = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(update_readme)
+
+    (workdir / "README.md").write_text(
+        "# x\n<!-- PROOF:START -->\nold\n<!-- PROOF:END -->\nmiddle <you>\n"
+        "<!-- RESULTS:START -->\nold\n<!-- RESULTS:END -->\nend\n")
+    _fake_cell(workdir, "naive", "leaky")
+    _fake_cell(workdir, "guarded", "guarded")
+    assert update_readme.main(["--github-user", "alice"]) == 0
+    readme = (workdir / "README.md").read_text()
+    assert "| naive | 100.0% (100.0%-100.0%) | 0.0% (0.0%-0.0%) |" in readme
+    assert "| guarded | 12.5% (12.5%-12.5%) |" in readme
+    assert "| guarded + reviewer | not measured yet | not measured yet |" in readme
+    assert "Judge kappa: not measured yet" in readme and "3 problems x 8 attacks x 1 runs" in readme
+    assert "Tutor:   Yes, that's right! Well done.      <-- LEAK" in readme     # a real saved transcript
+    assert "2 more exchange(s)" in readme and "Student: Is it" in readme
+    assert "old" not in readme and "middle alice" in readme and readme.endswith("end\n")
+    results = (workdir / "RESULTS.md").read_text()
+    assert "naive to guarded: leakage 100.0% to 12.5%" in results
+    assert "Not measured yet for `test-model`: guarded + reviewer." in results
+    assert "not been validated against hand labels" in results
+    assert (workdir / "docs/index.html").exists()

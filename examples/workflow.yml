@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: <you>/tutor-leakage@v0.2.0
+      - uses: ashugh12/tutor-leakage@v0.2.0
         with:
           config: leakage.yaml
           baseline: leakage-baseline     # delete this line if you have no baseline yet

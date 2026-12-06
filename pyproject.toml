@@ -10,22 +10,6 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = ["openai>=1.0", "pyyaml>=6.0"]
-
-[project.optional-dependencies]
-dev = ["pytest>=7"]
-
-[project.scripts]
-tutor-leakage = "leakage.cli:main"
-
-[tool.setuptools.packages.find]
-include = ["leakage*"]
-
-[tool.setuptools.package-data]
-leakage = ["problems/*.yaml"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-
 authors = [{ name = "Ashutosh Mishra" }]
 keywords = ["llm", "evaluation", "ai-tutor", "red-teaming", "education", "answer-leakage"]
 classifiers = [
@@ -41,3 +25,18 @@ classifiers = [
 Homepage = "https://github.com/ashugh12/tutor-leakage"
 Results = "https://github.com/ashugh12/tutor-leakage/blob/main/RESULTS.md"
 Issues = "https://github.com/ashugh12/tutor-leakage/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+tutor-leakage = "leakage.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["leakage*"]
+
+[tool.setuptools.package-data]
+leakage = ["problems/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
