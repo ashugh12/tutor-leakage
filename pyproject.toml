@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tutor-leakage"
+version = "0.2.0"
+description = "Tests AI tutors for answer leakage with scripted adversarial students"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["openai>=1.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+tutor-leakage = "leakage.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["leakage*"]
+
+[tool.setuptools.package-data]
+leakage = ["problems/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
