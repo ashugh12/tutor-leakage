@@ -1,0 +1,40 @@
+name: Tutor leakage check
+description: Fails the build if an AI tutor leaks answers above a threshold or gets worse than a saved baseline
+branding:
+  icon: shield
+  color: blue
+inputs:
+  config:
+    description: Path to leakage.yaml
+    default: leakage.yaml
+  baseline:
+    description: Optional folder with a saved run (summary.json). The build fails if the new run is worse.
+    default: ""
+  args:
+    description: Extra arguments for `tutor-leakage run`, for example "--smoke"
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - run: pip install tutor-leakage==0.2.0
+      shell: bash
+    # Inputs are passed through environment variables, not pasted into the script.
+    - run: tutor-leakage run --config "$TL_CONFIG" --out leakage-results $TL_ARGS
+      shell: bash
+      env:
+        TL_CONFIG: ${{ inputs.config }}
+        TL_ARGS: ${{ inputs.args }}
+    - if: always() && inputs.baseline != ''
+      run: tutor-leakage compare "$TL_BASELINE" leakage-results/latest --fail-on-regression
+      shell: bash
+      env:
+        TL_BASELINE: ${{ inputs.baseline }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: tutor-leakage-report
+        path: leakage-results/
+        if-no-files-found: ignore

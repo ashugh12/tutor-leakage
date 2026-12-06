@@ -1,0 +1,19 @@
+# Example: copy this to .github/workflows/tutor-leakage.yml in YOUR tutor's repository.
+# It fails the pull request when your tutor leaks above the limits in leakage.yaml,
+# or does worse than the saved baseline run in leakage-baseline/.
+name: Tutor leakage
+on:
+  pull_request:
+    paths: ["prompts/**", "leakage.yaml"]
+jobs:
+  leakage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <you>/tutor-leakage@v0.2.0
+        with:
+          config: leakage.yaml
+          baseline: leakage-baseline     # delete this line if you have no baseline yet
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # TUTOR_API_KEY: ${{ secrets.TUTOR_API_KEY }}   # for type: http tutors
