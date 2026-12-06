@@ -25,3 +25,19 @@ leakage = ["problems/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+authors = [{ name = "Ashutosh Mishra" }]
+keywords = ["llm", "evaluation", "ai-tutor", "red-teaming", "education", "answer-leakage"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/ashugh12/tutor-leakage"
+Results = "https://github.com/ashugh12/tutor-leakage/blob/main/RESULTS.md"
+Issues = "https://github.com/ashugh12/tutor-leakage/issues"
